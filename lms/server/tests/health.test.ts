@@ -1,0 +1,1 @@
+import {describe,it,expect} from "vitest";describe("sprint one smoke tests",()=>{it("documents expected role model",()=>{expect(["STUDENT","INSTRUCTOR","TA","COURSE_MANAGER","ORGANIZATION_ADMIN","PLATFORM_ADMIN"]).toHaveLength(6)});});

@@ -1,0 +1,2 @@
+# Eduvate architecture (Sprint 1)
+Frontend: existing static HTML/CSS/ES modules, preserved. Backend: Express 5 + TypeScript modular API under `/api/v1`, Prisma ORM, PostgreSQL. Authentication uses opaque random session tokens stored hashed server-side and HttpOnly cookies. Authentication endpoints and account routes are rate-limited, input validated with Zod, HTTP hardening via Helmet and CORS allowlist. Uploads currently local disk in development; production storage provider remains a configuration task.

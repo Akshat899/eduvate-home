@@ -1,0 +1,76 @@
+/* Meet our team: page-specific styles (header, footer, buttons come from style.css) */
+.team-page{background:#fff}
+.nav nav a[aria-current="page"]{border-color:currentColor}
+
+/* hero: soft mesh glow + fading grid, like the reference */
+.t-hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:clamp(130px,18vh,170px) 20px clamp(48px,7vw,80px)}
+.t-hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(42% 60% at 10% 6%,rgba(242,125,139,.24),transparent 70%),
+  radial-gradient(46% 56% at 88% 22%,rgba(110,180,232,.26),transparent 70%),
+  radial-gradient(52% 60% at 52% 78%,rgba(242,177,52,.15),transparent 70%)}
+.t-hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(10,26,47,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(10,26,47,.06) 1px,transparent 1px);background-size:84px 84px;background-position:center top;-webkit-mask-image:linear-gradient(#000 10%,transparent 90%);mask-image:linear-gradient(#000 10%,transparent 90%)}
+.mark{display:grid;grid-template-columns:repeat(2,13px);gap:6px;width:max-content;margin:0 auto 30px;animation:fadeup 1s cubic-bezier(.16,1,.3,1) both}
+.mark i{width:13px;height:13px;border-radius:50%;background:var(--ink)}
+.t-hero h1{font-size:clamp(2.6rem,6.4vw,5rem);line-height:1.12}
+.t-hero .wd{display:inline-block;animation:rise 1.25s cubic-bezier(.16,1,.3,1) var(--d,0s) both}
+.t-hero .quote{max-width:34ch;margin:22px auto 0;font:italic 400 clamp(1.1rem,2vw,1.4rem)/1.45 var(--serif);color:rgba(7,18,31,.7);animation:fadeup 1.1s cubic-bezier(.16,1,.3,1) .7s both}
+
+/* grid */
+.t-grid{width:min(1000px,100% - 40px);margin:0 auto;padding-bottom:clamp(56px,8vw,96px);display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.member{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:4/4.7;background:#ececec}
+.member img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform 1s cubic-bezier(.16,1,.3,1),filter .5s ease}
+.member .initials{position:absolute;inset:0;display:grid;place-items:center;font:400 4rem var(--head);color:rgba(7,18,31,.22)}
+.cap{position:absolute;z-index:3;cursor:pointer;left:10px;right:10px;bottom:10px;max-height:calc(100% - 20px);display:flex;flex-direction:column;padding:12px 14px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);transition:background-color .45s ease}
+.cap h3{font:600 .98rem/1.25 var(--display);letter-spacing:0}
+.role{margin-top:2px;font-size:.8rem;line-height:1.35;color:rgba(7,18,31,.65)}
+.bio{display:grid;grid-template-rows:0fr;min-height:0;transition:grid-template-rows .65s cubic-bezier(.16,1,.3,1)}
+.bio>div{min-height:0;overflow:hidden;cursor:auto}
+.bio p{margin-top:10px;padding-top:10px;border-top:1px solid rgba(7,18,31,.14);font-size:.8rem;line-height:1.5;color:rgba(7,18,31,.88);opacity:0;transition:opacity .4s ease}
+.member.open .cap{background:rgba(255,255,255,.86)}
+.member.open .bio{grid-template-rows:1fr}
+.member.open .bio>div{overflow-y:auto;max-height:var(--mh,150px);scrollbar-width:thin;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.member.open .bio p{opacity:1;transition-delay:.12s}
+.member.open img{transform:scale(1.04);filter:saturate(.9)}
+@media (hover:hover){
+  .member:hover .cap{background:rgba(255,255,255,.86)}
+  .member:hover .bio{grid-template-rows:1fr}
+  .member:hover .bio>div{overflow-y:auto;max-height:var(--mh,150px);scrollbar-width:thin;overscroll-behavior:contain}
+  .member:hover .bio p{opacity:1;transition-delay:.12s}
+  .member:hover img{transform:scale(1.04);filter:saturate(.9)}
+}
+/* expand cue (helps on touch screens) */
+.m-plus{position:absolute;z-index:3;pointer-events:none;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .45s cubic-bezier(.16,1,.3,1),background-color .3s ease}
+.m-plus::before,.m-plus::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;background:var(--ink);transform:translate(-50%,-50%)}
+.m-plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.member.open .m-plus{transform:rotate(45deg);background:#fff}
+@media (hover:hover){.member:hover .m-plus{transform:rotate(45deg);background:#fff}}
+.m-toggle{position:absolute;inset:0;z-index:2;border:0;background:none;cursor:pointer}
+.m-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+
+/* scroll reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--k,0)*80ms)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:960px){.t-grid{grid-template-columns:repeat(2,1fr);gap:18px}}
+@media (max-width:560px){.t-grid{grid-template-columns:1fr;gap:16px}.member{aspect-ratio:4/4.5}}
+
+/* concise contact form */
+.t-contact{background:var(--mist);padding:clamp(60px,9vw,110px) 20px}
+.tc-inner{width:min(640px,100%);margin:0 auto;text-align:center}
+.tc-inner h2{font-size:clamp(2rem,5vw,3rem)}
+.tc-inner>p{margin-top:12px;color:rgba(7,18,31,.7)}
+.tc-form{margin-top:32px;text-align:left;background:#fff;border:1px solid var(--line)}
+.form textarea{font:400 1rem var(--display);padding:.75rem .9rem;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%;min-height:110px;resize:vertical;transition:border-color .25s ease,box-shadow .25s ease}
+.form textarea:hover{border-color:#9fb0c6}
+.form textarea:focus{outline:0;border-color:var(--slate);box-shadow:0 0 0 3px rgba(10,26,47,.15)}
+.tc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.tc-foot .status{margin:0}
+
+/* small screens */
+@media (max-width:560px){
+  .t-hero{padding-inline:16px}
+  .tc-foot .btn{width:100%;text-align:center}
+  .cap{left:8px;right:8px;bottom:8px;padding:11px 12px}
+  .role{font-size:.82rem}.bio p{font-size:.85rem}
+}
+@media (max-width:360px){.t-grid{width:calc(100% - 24px)}.t-hero h1{font-size:2.3rem}}

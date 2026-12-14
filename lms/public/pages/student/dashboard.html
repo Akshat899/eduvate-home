@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/css/styles.css"><title>My learning | Eduvate India</title></head><body>
+<header id="nav"></header>
+<main><section><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:1rem">
+ <h1 style="font-size:clamp(2rem,5vw,3rem)">My learning</h1><a class="btn btn-gold" href="create-course.html">Create a course</a></div>
+ <ul class="rows" id="list" style="margin-top:2rem"><li>Loading your courses…</li></ul></div></section></main>
+<footer><div class="wrap">© 2026 Eduvate India, Kota, Rajasthan</div></footer>
+<script type="module">
+import{api}from'../../assets/js/core/api.js';import{guard,esc,omr,$}from'../../assets/js/core/ui.js';
+await guard('student');const list=$('#list');
+try{const c=await api.enrollments();
+ list.innerHTML=c.length?c.map(x=>`<li style="grid-template-columns:2fr 2fr auto"><div><h3>${esc(x.title)}</h3><span>${x.done} of ${x.lessons} lessons done</span></div>
+ <div>${omr(x.done,x.lessons)}</div><a class="btn btn-sm" href="course-player.html?id=${x.id}">${x.done?'Continue':'Start'}</a></li>`).join('')
+ :'<li>You have not enrolled in a course yet. <a href="../catalog.html">Browse courses</a>.</li>'}
+catch(e){list.innerHTML='<li>Your courses could not load. Refresh to try again.</li>'}
+</script></body></html>

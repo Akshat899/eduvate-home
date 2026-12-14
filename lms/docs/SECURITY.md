@@ -1,0 +1,2 @@
+# Security notes
+Passwords are bcrypt hashed; session tokens are opaque, random and stored hashed. Sessions are HttpOnly/SameSite=Lax cookies, secure in production. Auth endpoints rate limited. Server-side role gates are applied to administration routes. Zod validates incoming payloads. Keep secrets in environment variables. Production checklist: HTTPS, secure cookies, email-provider integration, hardened CSRF/origin strategy, rate limits tuned, malware scanning, object-storage upload restrictions, log redaction, backups, MFA and OAuth integration, security testing.

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/styles.css"><title>Courses | Eduvate India</title></head><body>
+<header id="nav"></header>
+<main><section><div class="wrap"><h1 style="font-size:clamp(2rem,5vw,3rem)">Courses</h1>
+ <div class="tools"><input id="q" type="search" placeholder="Search courses" aria-label="Search courses">
+ <select id="cat" aria-label="Category"><option value="">All categories</option></select></div>
+ <ul class="rows" id="list" aria-live="polite"><li>Loading courses…</li></ul></div></section></main>
+<footer><div class="wrap">© 2026 Eduvate India, Kota, Rajasthan</div></footer>
+<script type="module">
+import{api}from'../assets/js/core/api.js';import{nav,esc,money,toast,$}from'../assets/js/core/ui.js';
+const me=await nav(),list=$('#list'),q=$('#q'),cat=$('#cat');let all=[],mine=new Set();
+const draw=()=>{const t=q.value.toLowerCase(),k=cat.value;
+ const r=all.filter(c=>c.title.toLowerCase().includes(t)&&(!k||c.category===k));
+ list.innerHTML=r.length?r.map(c=>`<li><div><h3>${esc(c.title)}</h3><span>${esc(c.category)} · ${esc(c.owner)}</span></div>
+ <div>${c.lessons} lessons</div><div class="price">${money(c.price)}</div>
+ ${mine.has(c.id)?'<span class="badge published">Enrolled</span>':`<button class="btn btn-sm" data-id="${c.id}">${c.price?'Buy':'Enroll'}</button>`}</li>`).join(''):'<li>No courses match. Try a different search or category.</li>'};
+try{all=await api.courses();if(me)mine=new Set((await api.enrollments()).map(e=>e.id));
+ [...new Set(all.map(c=>c.category))].forEach(c=>cat.append(new Option(c,c)));draw()}
+catch(e){list.innerHTML='<li>Courses could not load. Refresh to try again.</li>'}
+q.oninput=cat.onchange=draw;
+list.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(!me)return location.href='login.html';
+ try{await api.enroll(+b.dataset.id);mine.add(+b.dataset.id);draw();toast('Enrolled. Find it in My learning.')}catch(x){toast(x.message)}};
+</script></body></html>
