@@ -1,1 +1,48 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../assets/css/styles.css"><title>Account settings | Eduvate</title></head><body><header id="nav"></header><main><section><div class="wrap"><h1>Account settings</h1><div class="form" style="max-width:700px"><h2>Profile</h2><form id="profile"><label>Name</label><input name="name" required><label>Bio</label><textarea name="bio" rows="3"></textarea><label>Language</label><input name="language" value="en"><label>Time zone</label><input name="timezone" value="Asia/Kolkata"><button class="btn">Save profile</button></form><h2>Profile photo</h2><form id="photo"><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required><button class="btn btn-ghost">Upload</button></form><h2>Change password</h2><form id="pw"><label>Current password</label><input name="currentPassword" type="password" required><label>New password</label><input name="password" type="password" minlength="8" required><button class="btn">Change password</button></form><h2>Active sessions</h2><div id="sessions">Loading…</div><h2>Account deletion</h2><button id="delete" class="btn btn-danger">Request account deletion</button><p id="msg" role="status"></p></div></div></section></main><script type="module">import{api}from'../assets/js/core/api.js';import{nav,$}from'../assets/js/core/ui.js';const u=await nav();if(!u){location.href='login.html'}else{const d=u.profile||{};$('#profile').name.value=u.name||'';$('#profile').bio.value=d.bio||'';$('#profile').language.value=d.language||'en';$('#profile').timezone.value=d.timezone||'Asia/Kolkata'}$('#profile').onsubmit=async e=>{e.preventDefault();try{await api.profile(Object.fromEntries(new FormData(e.target)));$('#msg').textContent='Profile saved.'}catch(x){$('#msg').textContent=x.message}};$('#photo').onsubmit=async e=>{e.preventDefault();try{const f=new FormData(e.target);const r=await api.photo(f);$('#msg').textContent='Photo updated: '+r.photoUrl}catch(x){$('#msg').textContent=x.message}};$('#pw').onsubmit=async e=>{e.preventDefault();try{await api.changePassword(Object.fromEntries(new FormData(e.target)));$('#msg').textContent='Password changed; other sessions revoked.';e.target.reset()}catch(x){$('#msg').textContent=x.message}};async function load(){try{const s=await api.sessions();$('#sessions').innerHTML=s.length?s.map(x=>'<div class="rows"><li><div>'+new Date(x.createdAt).toLocaleString()+' · '+(x.userAgent||'Session')+'</div><button data-id="'+x.id+'" class="btn btn-sm btn-danger">Revoke</button></li></div>').join(''):'<p>No active sessions found.</p>';$('#sessions').onclick=async e=>{if(e.target.dataset.id){await api.revokeSession(e.target.dataset.id);load()}}}catch(x){$('#sessions').textContent=x.message}}load();$('#delete').onclick=async()=>{if(confirm('Request account deletion?')){try{await fetch('/api/v1/account/deletion-request',{method:'POST',credentials:'include'});$('#msg').textContent='Request submitted.'}catch(x){$('#msg').textContent='Request failed.'}}};</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="https://eduvate.in/res/Logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/site.css"><link rel="stylesheet" href="../assets/css/styles.css"><title>Account settings | Eduvate India</title></head><body>
+<header id="nav"></header>
+<main><section><div class="wrap"><h1 style="font-size:clamp(2rem,5vw,3rem)">Account settings</h1>
+<p id="msg" role="status" class="muted" style="margin:1rem 0;min-height:1.6em"></p>
+<div class="prof" id="who" style="margin-bottom:1rem"></div>
+
+<h2 class="sub">Profile</h2>
+<form id="profile" class="stack"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="100">
+<label for="bio">About you</label><textarea id="bio" name="bio" rows="3" maxlength="500"></textarea>
+<label for="language">Language</label><input id="language" name="language" maxlength="20">
+<label for="timezone">Time zone</label><input id="timezone" name="timezone" maxlength="80">
+<div><button class="btn btn-gold">Save profile</button></div></form>
+
+<h2 class="sub">Profile photo</h2>
+<form id="photo" class="stack"><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required aria-label="Choose a photo"><p class="meta">PNG, JPEG or WebP, up to 2 MB.</p><div><button class="btn">Upload photo</button></div></form>
+
+<h2 class="sub">Change password</h2>
+<form id="pw" class="stack"><label for="cur">Current password</label><input id="cur" name="currentPassword" type="password" autocomplete="current-password" required>
+<label for="new">New password (8+ characters)</label><input id="new" name="password" type="password" autocomplete="new-password" minlength="8" required>
+<div><button class="btn">Change password</button></div></form>
+
+<h2 class="sub">Where you are signed in</h2>
+<ul class="rows" id="sessions" style="margin-top:.5rem"><li>Loading…</li></ul>
+
+<h2 class="sub">Delete account</h2>
+<p class="muted" style="margin-bottom:1rem">This sends a deletion request to the Eduvate team. Your data is removed after they confirm it with you.</p>
+<button id="delete" class="btn btn-danger">Request account deletion</button>
+</div></section></main>
+<footer id="foot"></footer>
+<script type="module">
+import{api}from'../assets/js/core/api.js';import{guard,esc,toast,avatar,roleLabel,$}from'../assets/js/core/ui.js';
+let u=await guard();const say=(m,bad)=>{$('#msg').textContent=m;$('#msg').style.color=bad?'var(--red)':'var(--green)';toast(m)};
+const fill=()=>{$('#who').innerHTML=avatar(u,'big')+`<div><h2 style="font-size:1.4rem">${esc(u.name)}</h2><p class="muted">${esc(u.email)} · ${esc(roleLabel(u.role))}${u.emailVerified?'':' · email not verified'}</p></div>`;
+ // NB: form.name is the form's own name attribute, so read fields through $() / elements instead
+ $('#name').value=u.name;$('#bio').value=u.bio;$('#language').value=u.language;$('#timezone').value=u.timezone};
+fill();
+const uaLabel=s=>{s=s||'';const b=/Edg\//.test(s)?'Edge':/Chrome\//.test(s)?'Chrome':/Firefox\//.test(s)?'Firefox':/Safari\//.test(s)?'Safari':'Browser';const o=/Windows/.test(s)?'Windows':/Android/.test(s)?'Android':/iPhone|iPad/.test(s)?'iOS':/Mac OS/.test(s)?'macOS':/Linux/.test(s)?'Linux':'';return o?`${b} on ${o}`:b};
+$('#profile').onsubmit=async e=>{e.preventDefault();try{u=await api.updateProfile(Object.fromEntries(new FormData(e.target)));fill();say('Profile saved.')}catch(x){say(x.message,1)}};
+$('#photo').onsubmit=async e=>{e.preventDefault();const file=e.target.photo.files[0];if(file&&file.size>2*1024*1024)return say('That photo is over 2 MB.',1);
+ try{await api.photo(new FormData(e.target));u=await api.me();fill();e.target.reset();say('Photo updated.')}catch(x){say(x.message,1)}};
+$('#pw').onsubmit=async e=>{e.preventDefault();try{await api.changePassword(Object.fromEntries(new FormData(e.target)));e.target.reset();say('Password changed. Your other devices were signed out.');load()}catch(x){say(x.message,1)}};
+async function load(){try{const s=await api.sessions();
+ $('#sessions').innerHTML=s.length?s.map(x=>`<li style="grid-template-columns:1fr auto"><div><h3>${esc(uaLabel(x.userAgent))}${x.current?' <span class="badge published">This device</span>':''}</h3><span>Signed in ${new Date(x.createdAt).toLocaleString()}${x.ip?' · '+esc(x.ip):''}</span></div>${x.current?'':`<button class="btn btn-sm btn-danger" data-id="${esc(x.id)}">Sign out</button>`}</li>`).join(''):'<li>No active sessions.</li>'}
+ catch(x){$('#sessions').innerHTML='<li>'+esc(x.message)+'</li>'}}
+$('#sessions').onclick=async e=>{const id=e.target.dataset?.id;if(!id)return;try{await api.revokeSession(id);say('Device signed out.');load()}catch(x){say(x.message,1)}};
+load();
+$('#delete').onclick=async()=>{if(!confirm('Send an account deletion request?'))return;try{await api.requestDeletion();say('Request sent. The Eduvate team will contact you.')}catch(x){say(x.message,1)}};
+</script></body></html>

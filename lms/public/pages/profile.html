@@ -1,19 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/styles.css"><title>Profile | Eduvate India</title></head><body><header id="nav"></header>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="icon" href="https://eduvate.in/res/Logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/site.css"><link rel="stylesheet" href="../assets/css/styles.css"><title>Profile | Eduvate India</title></head><body><header id="nav"></header>
 <main><section><div class="wrap"><div class="prof"><div class="av big" id="pav"></div><div><h1 id="pn" style="font-size:clamp(1.8rem,4vw,2.6rem)"></h1><p class="muted" id="pe"></p><span class="badge" id="pr"></span></div></div>
 <div class="stats dk" id="st"></div>
 <h2 class="sub" style="margin-top:2rem">Edit profile</h2>
 <form id="f" class="stack"><label>Name<input id="name" required></label><label>About you<textarea id="bio" rows="3" placeholder="What are you learning or teaching?"></textarea></label><button class="btn btn-gold">Save changes</button></form>
 <div class="tools" id="links" style="margin-top:2rem"></div></div></section></main>
-<footer><div class="wrap">© 2026 Eduvate India, Kota, Rajasthan</div></footer>
+<footer id="foot"></footer>
 <script type="module">
-import{api}from'../assets/js/core/api.js';import{guard,go,esc,toast,logout,$}from'../assets/js/core/ui.js';
+import{api}from'../assets/js/core/api.js';import{guard,go,esc,toast,logout,isStaff,roleLabel,avatar,$}from'../assets/js/core/ui.js';
 let u=await guard();
-const [en,mine]=await Promise.all([api.enrollments(),api.myCourses()]);
-function show(){$('#pav').textContent=u.name[0].toUpperCase();$('#pn').textContent=u.name;$('#pe').textContent=u.email;$('#pr').textContent=u.role;$('#name').value=u.name;$('#bio').value=u.bio||''}
+const [en,mine]=await Promise.all([api.enrollments().catch(()=>[]),api.myCourses().catch(()=>[])]);
+function show(){$('#pav').outerHTML=avatar(u,'big').replace('class="av big"','class="av big" id="pav"');$('#pn').textContent=u.name;$('#pe').textContent=u.email;$('#pr').textContent=roleLabel(u.role);$('#name').value=u.name;$('#bio').value=u.bio||''}
 show();
-const S=[[en.length,'courses enrolled'],[en.reduce((a,c)=>a+c.known.length,0),'flashcards mastered'],[mine.length,u.role==='instructor'?'courses managed':'courses created']];
+const S=[[en.length,'courses enrolled'],[en.reduce((a,c)=>a+c.known.length,0),'flashcards mastered'],[mine.length,isStaff(u)?'courses managed':'courses created']];
 $('#st').innerHTML=S.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
-$('#links').innerHTML=(u.role==='instructor'?`<a class="btn" href="${go('instructor/courses.html')}">Manage courses</a>`:`<a class="btn" href="${go('student/dashboard.html')}">My learning</a><a class="btn btn-ghost" href="${go('student/create-course.html')}">Create a course</a>`)+'<button class="btn btn-danger" id="out">Log out</button>';
+$('#links').innerHTML=(isStaff(u)?`<a class="btn" href="${go('instructor/courses.html')}">Manage courses</a>`:`<a class="btn" href="${go('student/dashboard.html')}">My learning</a><a class="btn btn-ghost" href="${go('student/create-course.html')}">Create a course</a>`)+`<a class="btn btn-ghost" href="${go('settings.html')}">Settings</a><button class="btn btn-danger" id="out">Log out</button>`;
 $('#out').onclick=logout;
 $('#f').onsubmit=async e=>{e.preventDefault();try{u=await api.updateProfile({name:$('#name').value,bio:$('#bio').value});show();toast('Profile saved')}catch(x){toast(x.message)}};
 </script></body></html>

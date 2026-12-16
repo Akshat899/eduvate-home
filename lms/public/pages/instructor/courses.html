@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/css/styles.css"><title>Manage courses | Eduvate India</title></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="icon" href="https://eduvate.in/res/Logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/css/site.css"><link rel="stylesheet" href="../../assets/css/styles.css"><title>Manage courses | Eduvate India</title></head><body>
 <header id="nav"></header>
 <main><section><div class="wrap"><h1 style="font-size:clamp(2rem,5vw,3rem)">Manage courses</h1>
 <h2 class="sub" style="margin-top:2rem">Add a course</h2>
@@ -6,16 +6,16 @@
 <label>Price (₹)<input name="price" type="number" min="0" value="0"></label><button class="btn btn-gold">Publish course</button></form>
 <h2 class="sub">All courses</h2>
 <div class="tbl"><table><thead><tr><th>Course</th><th>Owner</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></div></section></main>
-<footer><div class="wrap">© 2026 Eduvate India, Kota, Rajasthan</div></footer>
+<footer id="foot"></footer>
 <script type="module">
 import{api}from'../../assets/js/core/api.js';import{guard,$,esc,toast}from'../../assets/js/core/ui.js';
-await guard('instructor');
-async function draw(){const a=await api.allCourses();
+await guard('staff');
+async function draw(){let a=[];try{a=await api.allCourses()}catch(x){toast(x.message)}
  $('#rows').innerHTML=a.length?a.map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(c.owner)}</td><td><span class="badge ${c.status}">${c.status}</span></td><td class="act">${c.status==='pending'?`<button class="btn btn-sm" data-a="published" data-id="${c.id}">Approve</button><button class="btn btn-sm btn-ghost" data-a="rejected" data-id="${c.id}">Reject</button>`:''}<button class="btn btn-sm btn-danger" data-a="del" data-id="${c.id}">Delete</button></td></tr>`).join(''):'<tr><td colspan="4">No courses yet. Add one above.</td></tr>'}
 $('#rows').onclick=async e=>{const{a,id}=e.target.dataset;if(!a)return;
- if(a==='del'){if(!confirm('Delete this course? Enrolled students lose access.'))return;await api.removeCourse(+id);toast('Deleted')}
- else{await api.setStatus(+id,a);toast(a==='published'?'Approved':'Rejected')}draw()};
-$('#f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.price=+d.price;d.status='published';
- await api.addCourse(d);e.target.reset();toast('Published');draw()};
+ try{if(a==='del'){if(!confirm('Delete this course? Enrolled students lose access.'))return;await api.removeCourse(+id);toast('Deleted')}
+ else{await api.setStatus(+id,a);toast(a==='published'?'Approved':'Rejected')}}catch(x){toast(x.message)}draw()};
+$('#f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.price=+d.price;
+ try{await api.addCourse(d);e.target.reset();toast('Published')}catch(x){toast(x.message)}draw()};
 draw();
 </script></body></html>

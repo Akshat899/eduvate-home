@@ -33,6 +33,9 @@ model User {
   tokens         AuthToken[]
   auditLogs      AuditLog[]
   securityEvents SecurityEvent[]
+  ownedCourses   Course[]        @relation("CourseOwner")
+  enrollments    Enrollment[]
+  savedCourses   SavedCourse[]
 }
 
 model Profile {
@@ -116,4 +119,82 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+enum CourseStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+model Course {
+  id             Int          @id @default(autoincrement())
+  title          String
+  category       String
+  level          String       @default("Beginner")
+  price          Int          @default(0)
+  lessons        Int          @default(0)
+  hours          Int          @default(0)
+  instructorName String
+  rating         Float?
+  studentsBase   Int          @default(0)
+  description    String       @default("")
+  color          String       @default("#14213D")
+  status         CourseStatus @default(PENDING)
+  ownerId        String?
+  owner          User?        @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  cards       Flashcard[]
+  enrollments Enrollment[]
+  saves       SavedCourse[]
+
+  @@index([status])
+  @@index([ownerId])
+}
+
+model Flashcard {
+  id       String      @id @default(cuid())
+  courseId Int
+  course   Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  position Int
+  question String
+  answer   String
+  known    KnownCard[]
+
+  @@unique([courseId, position])
+}
+
+model Enrollment {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  Int
+  course    Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+  known     KnownCard[]
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model KnownCard {
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  cardId       String
+  card         Flashcard  @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@id([enrollmentId, cardId])
+}
+
+model SavedCourse {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  Int
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, courseId])
 }

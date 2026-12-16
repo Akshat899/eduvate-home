@@ -1,18 +1,18 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/css/styles.css"><title>Create a course | Eduvate India</title></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="icon" href="https://eduvate.in/res/Logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/css/site.css"><link rel="stylesheet" href="../../assets/css/styles.css"><title>Create a course | Eduvate India</title></head><body>
 <header id="nav"></header>
 <main><section><div class="wrap"><h1 style="font-size:clamp(2rem,5vw,3rem)">Create a course</h1>
 <p class="muted" style="margin:.75rem 0 1.5rem">Submit your course and an instructor will review it. It goes live once approved.</p>
 <form id="f" class="inline"><label>Title<input name="title" required></label><label>Category<input name="category" required></label>
 <label>Price (₹)<input name="price" type="number" min="0" value="0"></label><button class="btn btn-gold">Submit for review</button></form>
 <h2 class="sub">Your courses</h2><ul class="rows" id="list"></ul></div></section></main>
-<footer><div class="wrap">© 2026 Eduvate India, Kota, Rajasthan</div></footer>
+<footer id="foot"></footer>
 <script type="module">
 import{api}from'../../assets/js/core/api.js';import{guard,esc,toast,money,$}from'../../assets/js/core/ui.js';
-await guard('student');
-async function draw(){const c=await api.myCourses();
+await guard();
+async function draw(){let c=[];try{c=await api.myCourses()}catch(x){toast(x.message)}
  $('#list').innerHTML=c.length?c.map(x=>`<li style="grid-template-columns:3fr 1fr 1fr"><div><h3>${esc(x.title)}</h3><span>${esc(x.category)}</span></div><div class="price">${money(x.price)}</div><span class="badge ${x.status}">${x.status==='pending'?'In review':x.status}</span></li>`).join('')
  :'<li>You have not created a course yet. Fill in the form above to start.</li>'}
 $('#f').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.price=+d.price;
- try{await api.addCourse(d);e.target.reset();toast('Submitted for review');draw()}catch(x){toast(x.message)}};
+ try{const c=await api.addCourse(d);e.target.reset();toast(c.status==='published'?'Published':'Submitted for review');draw()}catch(x){toast(x.message)}};
 draw();
 </script></body></html>

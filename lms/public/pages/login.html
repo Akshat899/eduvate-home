@@ -1,17 +1,21 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/styles.css"><title>Log in | Eduvate India</title></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content=""><link rel="icon" href="https://eduvate.in/res/Logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/site.css"><link rel="stylesheet" href="../assets/css/styles.css"><title>Log in | Eduvate India</title></head><body>
 <header id="nav"></header>
 <main><section><div class="wrap"><div class="form"><h2>Log in</h2>
-<form id="f" novalidate><label for="email">Email</label><input id="email" type="email" required style="width:100%">
-<label for="pw">Password</label><input id="pw" type="password" required style="width:100%">
+<form id="f" novalidate><label for="email">Email</label><input id="email" type="email" autocomplete="username" required style="width:100%">
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required style="width:100%">
 <p class="err" id="err" role="alert"></p><button class="btn" style="width:100%">Log in</button></form>
-<p class="muted" style="margin-top:1rem;font-size:.9rem">Demo mode: any email works. Start it with "instructor" for the instructor view.</p>
 <p style="margin-top:.75rem;font-size:.9rem"><a href="register.html">Create an account</a> &middot; <a href="forgot-password.html">Forgot password?</a></p></div></div></section></main>
+<footer id="foot"></footer>
 <script type="module">
-import{api}from'../assets/js/core/api.js';import{nav,$}from'../assets/js/core/ui.js';
-const u=await nav();if(u)location.href='./'+(u.role==='instructor'?'instructor/courses':'student/dashboard')+'.html';
+import{api}from'../assets/js/core/api.js';import{nav,go,isStaff,$}from'../assets/js/core/ui.js';
+// Only follow ?next= if it is a path on this site (never an external URL).
+const next=(()=>{const n=new URLSearchParams(location.search).get('next');return n&&n.startsWith('/')&&!n.startsWith('//')&&n.includes('/pages/')?n:null})();
+const dest=u=>next||go(isStaff(u)?'instructor/courses.html':'student/dashboard.html');
+const u=await nav();if(u)location.href=dest(u);
 $('#f').onsubmit=async e=>{e.preventDefault();const err=$('#err');err.textContent='';
  const email=$('#email').value.trim(),password=$('#pw').value;
  if(!email||!password){err.textContent='Enter your email and password.';return}
- try{const u=await api.login({email,password});location.href='./'+(u.role==='instructor'?'instructor/courses':'student/dashboard')+'.html'}
- catch(x){err.textContent=x.message}};
+ const b=e.target.querySelector('button');b.disabled=true;
+ try{location.href=dest(await api.login({email,password}))}
+ catch(x){err.textContent=x.message;b.disabled=false}};
 </script></body></html>

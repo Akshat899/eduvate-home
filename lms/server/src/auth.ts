@@ -18,3 +18,11 @@ export async function audit(userId:string|undefined,action:string,resource?:stri
 export async function token(type:string,userId:string,minutes=30){const raw=crypto.randomBytes(32).toString("hex");await prisma.authToken.create({data:{userId,type,tokenHash:hash(raw),expiresAt:new Date(Date.now()+minutes*60000)}});return raw}
 export async function consumeToken(raw:string,type:string){const h=hash(raw),t=await prisma.authToken.findUnique({where:{tokenHash:h}});if(!t||t.type!==type||t.consumedAt||t.expiresAt<=new Date())return null;await prisma.authToken.update({where:{id:t.id},data:{consumedAt:new Date()}});return t.userId}
 export {hash};
+
+// Like auth(), but anonymous visitors are allowed through (req.user stays undefined).
+export async function optionalAuth(req:Request,_res:Response,next:NextFunction){
+ try{const raw=req.cookies?.eduvate_session;
+ if(raw){const s=await prisma.session.findUnique({where:{tokenHash:hash(raw)},include:{user:true}});
+ if(s&&!s.revokedAt&&s.expiresAt>new Date()&&s.user.status==="ACTIVE"){(req as any).user=s.user;(req as any).session=s}}
+ next()}catch(e){next(e)}
+}

@@ -1,10 +1,16 @@
-# Implementation progress
-## Sprint 1 (in progress)
-- Repository audit: static HTML/CSS/ES-module frontend, localStorage mock API, no server/package/migration/database integration in supplied ZIP.
-- Added TypeScript Express backend, Prisma/PostgreSQL schema, versioned API, auth/session/profile endpoints, validation, Helmet, CORS, rate limiting, health endpoint and audit/security-event model.
-- Added frontend registration, forgot/reset password and profile settings/session revocation UI, changed frontend API adapter from localStorage mock to API.
-- Added role seed and smoke test scaffold.
-- Not yet verified against a live PostgreSQL instance. SMTP delivery, OAuth/MFA, real role permissions matrix, API doc generation, full feature parity for course APIs, integration tests and production photo storage remain outstanding.
+# Implementation status
 
-## Verification limitation
-Dependency installation was attempted twice but timed out in the execution environment; therefore the backend could not be compiled, migration applied, seed executed, application launched, or integration tests run. Course API compatibility routes referenced by the pre-existing frontend are not implemented in this sprint backend yet. Sprint 1 is a partial implementation and is not considered complete.
+## Working end to end (front end <-> API <-> PostgreSQL)
+- Register, log in / out, verify email, forgot / reset password, change password.
+- Profile (name, bio, language, time zone), profile photo, active sessions with "this device", sign-out of other devices, account-deletion request.
+- Course catalogue, course page with flashcards, enrol, per-card progress, saved courses, "My learning" dashboard.
+- Course creation: students submit for review, staff publish directly; staff can approve, reject and delete.
+- Verified by `server/scripts/smoke.mjs` (49 API checks) and a page-level test that ran every page's JavaScript against the live API (37 checks).
+
+## Not built yet
+- **Payments.** Paid courses return `402` unless `ALLOW_UNPAID_ENROLLMENT=true` (demo only). Razorpay is the planned provider.
+- **Course content authoring.** Courses created through the UI have no flashcards; there is no editor for cards or lessons yet. The 12 seeded courses carry placeholder content (dummy instructors, ratings, student counts).
+- **Email-verification enforcement.** Users can log in before verifying.
+- **Role permissions.** Roles are checked by name; the `Permission` / `RolePermission` tables are unused.
+- **Admin screens** for users (the API exists, the pages do not).
+- **Certificates, video lessons, notifications.**

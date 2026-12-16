@@ -1,6 +1,8 @@
-import "dotenv/config";
+import "dotenv/config";import {readFileSync} from "node:fs";
 if(process.env.NODE_ENV==="production"){console.error("Refusing to seed demo accounts in production.");process.exit(1)}
 import {PrismaClient} from "@prisma/client";import bcrypt from "bcryptjs";
 const p=new PrismaClient();const roles=["STUDENT","INSTRUCTOR","TA","COURSE_MANAGER","ORGANIZATION_ADMIN","PLATFORM_ADMIN"] as const;
 for(const role of roles){const email=`${role.toLowerCase()}@eduvate.local`;await p.user.upsert({where:{email},update:{},create:{email,name:`Demo ${role}`,role,passwordHash:await bcrypt.hash("EduvateDemo!2026",12),emailVerifiedAt:new Date(),profile:{create:{}},preferences:{create:{}}}});}
+const catalog=JSON.parse(readFileSync(new URL("./catalog.json",import.meta.url),"utf8")) as any[];
+if(await p.course.count()===0){for(const c of catalog){await p.course.create({data:{title:c.title,category:c.category,level:c.level,price:c.price,lessons:c.lessons,hours:c.hours,instructorName:c.instructor,rating:c.rating,studentsBase:c.students,description:c.desc,color:c.color,status:"PUBLISHED",cards:{create:c.cards.map((k:string[],i:number)=>({position:i,question:k[0],answer:k[1]}))}}})}console.log(`Seeded ${catalog.length} placeholder courses (instructor names, ratings and student counts are dummy data).`)}else console.log("Courses already exist; catalogue not seeded.");
 await p.$disconnect();console.log("Seeded role demo accounts. Development password: EduvateDemo!2026");

@@ -1,48 +1,61 @@
-// NOTE: the server must ignore any client-sent status/owner/role; only instructors may publish.
-// Set MOCK=false once the PHP API is live. Mock mode stores everything in localStorage.
-const MOCK = true, BASE = '/api';
-const ls = (k, d) => JSON.parse(localStorage.getItem(k) || 'null') ?? d;
-const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const SEED = [
-  ['Prime Persona: Executive Growth Series', 'Leadership', 4999, 24],
-  ['AI for Strategic Management Excellence', 'AI & Management', 3999, 18],
-  ['Entrepreneurship in Agri-Economy', 'Agri', 2999, 16],
-  ['Understand Personal Finance for Smart Living', 'Finance', 1999, 12],
-  ['A Managerial Approach to AI for Agri Visionaries', 'AI & Management', 3499, 14],
-].map(([title, category, price, lessons], i) => ({ id: i + 1, title, category, price, lessons, status: 'published', owner: 'Eduvate' }));
-const courses = () => ls('courses', SEED);
-const login = b => {
-  const u = { name: b.name || b.email.split('@')[0], email: b.email, role: /instructor/i.test(b.email) ? 'instructor' : 'student' };
-  sv('user', u); return u;
-};
-const M = {
-  'GET me': () => ls('user', null),
-  'POST login': login, 'POST register': () => ({ message: 'Account created.' }),
-  'POST forgot-password': () => ({ message: 'Demo mode: no email is sent.' }), 'POST reset-password': () => ({ ok: true }),
-  'POST logout': () => localStorage.removeItem('user'),
-  'GET courses': () => courses().filter(c => c.status === 'published'),
-  'GET courses/all': () => courses(),
-  'POST courses': b => { sv('courses', [...courses(), { lessons: 0, status: 'pending', ...b, id: Date.now(), owner: ls('user').name }]); },
-  'POST courses/status': b => sv('courses', courses().map(c => c.id === b.id ? { ...c, status: b.status } : c)),
-  'POST courses/delete': b => sv('courses', courses().filter(c => c.id !== b.id)),
-  'POST enroll': b => { const e = ls('enr', []); if (!e.some(x => x.id === b.id)) sv('enr', [...e, { id: b.id, done: 0 }]); }, // TODO: Razorpay checkout for paid courses
-  'GET enrollments': () => ls('enr', []).map(e => ({ ...courses().find(c => c.id === e.id), done: e.done })).filter(c => c.title),
-  'GET courses/mine': () => courses().filter(c => c.owner === ls('user').name),
-};
-async function real(m, p, b) {
-  const r = await fetch(`${BASE}/${p}`, { method: m, credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name=csrf]')?.content || '' },
-    body: b ? JSON.stringify(b) : undefined });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Request failed');
-  return j;
+import { API_BASE, API_ORIGIN } from './config.js';
+
+export class ApiError extends Error {
+  constructor(message, status, data) { super(message); this.status = status; this.data = data; }
 }
-const call = (m, p, b) => MOCK ? Promise.resolve(M[`${m} ${p}`](b || {})) : real(m, p, b);
+
+const issue = d => { const i = d?.issues?.[0]; return i ? `${(i.path || []).join('.') || 'Input'}: ${i.message}` : 'Please check the form and try again.'; };
+
+async function call(method, path, body) {
+  const opts = { method, credentials: 'include', headers: {} };
+  if (body instanceof FormData) opts.body = body;            // browser sets the multipart boundary
+  else if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch(API_BASE + path, opts); }
+  catch { throw new ApiError('Cannot reach the server. Check your connection and try again.', 0); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ApiError(data.error === 'Validation failed' ? issue(data) : data.error || `Request failed (${r.status})`, r.status, data);
+  return data;
+}
+
+const abs = p => (p ? (/^https?:/.test(p) ? p : API_ORIGIN + p) : null);
+// The server returns the user with a nested profile; pages work with a flat object.
+const user = u => u && ({
+  id: u.id, email: u.email, name: u.name, role: u.role, staff: !!u.staff, emailVerified: !!u.emailVerified,
+  bio: u.profile?.bio || '', photoUrl: abs(u.profile?.photoUrl), language: u.profile?.language || 'en',
+  timezone: u.profile?.timezone || 'Asia/Kolkata',
+});
+const me = async () => { try { return user((await call('GET', '/auth/me')).user); } catch { return null; } };
+const quiet = async (fn, fallback) => { try { return await fn(); } catch (e) { if (e.status === 401) return fallback; throw e; } };
+
 export const api = {
-  me: () => call('GET', 'me'), login: b => call('POST', 'login', b), register: b => call('POST', 'register', b),
-  logout: () => call('POST', 'logout'), courses: () => call('GET', 'courses'), allCourses: () => call('GET', 'courses/all'),
-  addCourse: b => call('POST', 'courses', b), setStatus: (id, status) => call('POST', 'courses/status', { id, status }),
-  removeCourse: id => call('POST', 'courses/delete', { id }), enroll: id => call('POST', 'enroll', { id }),
-  enrollments: () => call('GET', 'enrollments'),
-  forgotPassword: email => call('POST', 'forgot-password', { email }), resetPassword: b => call('POST', 'reset-password', b), myCourses: () => call('GET', 'courses/mine'),
+  // account
+  me,
+  login: async b => user((await call('POST', '/auth/login', b)).user),
+  register: b => call('POST', '/auth/register', b),
+  logout: () => call('POST', '/auth/logout').catch(() => {}),
+  forgotPassword: email => call('POST', '/auth/forgot-password', { email }),
+  resetPassword: b => call('POST', '/auth/reset-password', b),
+  verifyEmail: token => call('POST', '/auth/verify-email', { token }),
+  changePassword: b => call('POST', '/auth/change-password', b),
+  // profile & sessions
+  updateProfile: async b => { await call('PATCH', '/profile', b); return me(); },
+  photo: async form => { const r = await call('POST', '/profile/photo', form); return { photoUrl: abs(r.photoUrl) }; },
+  sessions: () => call('GET', '/sessions'),
+  revokeSession: id => call('DELETE', `/sessions/${encodeURIComponent(id)}`),
+  requestDeletion: () => call('POST', '/account/deletion-request'),
+  // courses
+  courses: () => call('GET', '/courses'),
+  course: ({ id }) => call('GET', `/courses/${encodeURIComponent(id)}`),
+  myCourses: () => call('GET', '/courses/mine'),
+  allCourses: () => call('GET', '/courses/all'),
+  addCourse: b => call('POST', '/courses', b),
+  setStatus: (id, status) => call('PATCH', `/courses/${id}`, { status }),
+  removeCourse: id => call('DELETE', `/courses/${id}`),
+  // learning
+  enroll: id => call('POST', `/courses/${id}/enroll`),
+  enrollments: () => call('GET', '/enrollments'),
+  markCard: ({ id, card }) => call('POST', `/courses/${id}/cards/${card}/toggle`),
+  wishlist: () => quiet(() => call('GET', '/wishlist'), []),
+  toggleSave: id => call('POST', `/courses/${id}/save`),
 };

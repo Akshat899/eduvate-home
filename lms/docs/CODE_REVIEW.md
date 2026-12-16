@@ -1,3 +1,5 @@
+> **Update:** the front end has since been wired to the real backend. Items C3, C4, C5, H3, H4, H5, H6 and H7 below are now resolved (see `IMPLEMENTATION_PROGRESS.md` and `LMS_WIRING_GUIDE.md`). Payments and course-content authoring remain open.
+
 # Eduvate LMS: code review
 
 Reviewed: all 32 files in `eduvate-lms (2).zip` (server, public, docs).

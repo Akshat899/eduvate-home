@@ -11,7 +11,7 @@
       reason: 'Institute Setup and Consultancy', href: 'https://eduvate.in/for-entrepreneurs.html',
       items: ['Institutional Setup and Consultancy', 'Franchise and Business Advisory', 'Partnership Programs'] },
     { name: 'Certification Courses', line: 'Short, focused courses for working professionals and business owners.',
-      reason: 'Certification Course', href: 'lms/public/pages/catalog.html',
+      reason: 'Certification Course', href: 'lms/pages/catalog.html',
       items: ['Prime Persona: Executive Growth Series', 'AI for Strategic Management Excellence', 'A Managerial Approach to AI for Agri Visionaries', 'Entrepreneurship in Agri-Economy', 'Understand Personal Finance for Smart Living'] }
   ];
   const ANGLES = [-60, -20, 20, 60];
@@ -187,4 +187,22 @@
 
   select(0, true);
   update();
+})();
+
+/* ---- pre-loader: shown while opening the LMS course catalogue ---- */
+(() => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = () => {
+    if (document.getElementById('pl')) return;
+    const el = document.createElement('div');
+    el.id = 'pl'; el.className = 'pl-enter'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<div class="pl-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="pl-cap">Loading courses\u2026</p><span class="pl-bar" aria-hidden="true"></span>';
+    document.body.appendChild(el); void el.offsetWidth; el.classList.remove('pl-enter'); el.classList.add('pl-fade');
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="lms/pages/catalog"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || calm) return;
+    e.preventDefault(); show(); setTimeout(() => { location.href = a.href; }, 320);
+  });
+  addEventListener('pageshow', e => { if (e.persisted) document.getElementById('pl')?.remove(); });   // back button: never leave the loader up
 })();
